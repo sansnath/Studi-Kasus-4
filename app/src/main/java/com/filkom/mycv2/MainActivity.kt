@@ -11,6 +11,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import com.filkom.mycv2.data.UserRepository
 import com.filkom.mycv2.screen.Login
 import com.filkom.mycv2.screen.Daftar
 import com.filkom.mycv2.screen.detail
@@ -19,12 +20,20 @@ import com.filkom.mycv2.ui.theme.MyCV2Theme
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
+        UserRepository.init(applicationContext)
+
         enableEdgeToEdge()
         setContent {
             MyCV2Theme {
                 Surface(color = MaterialTheme.colorScheme.background) {
+
                     val navController = rememberNavController()
-                    NavHost(navController = navController, startDestination = "login") {
+
+                    NavHost(
+                        navController = navController,
+                        startDestination = "login"
+                    ) {
 
                         composable("login") {
                             Login(
@@ -40,9 +49,11 @@ class MainActivity : ComponentActivity() {
                         }
 
                         composable("daftar") {
-                            Daftar { nim, nama, email, alamat ->
-                                navController.navigate("detail/$nim/$nama/$email/$alamat")
-                            }
+                            Daftar(
+                                onSimpan = { nim, nama, email, alamat ->
+                                    navController.navigate("detail/$nim/$nama/$email/$alamat")
+                                }
+                            )
                         }
 
                         composable(
@@ -53,11 +64,11 @@ class MainActivity : ComponentActivity() {
                                 navArgument("email") { type = NavType.StringType },
                                 navArgument("alamat") { type = NavType.StringType },
                             )
-                        ) { backStack ->
-                            val nim = backStack.arguments?.getString("nim") ?: ""
-                            val nama = backStack.arguments?.getString("nama") ?: ""
-                            val email = backStack.arguments?.getString("email") ?: ""
-                            val alamat = backStack.arguments?.getString("alamat") ?: ""
+                        ) { backStackEntry ->
+                            val nim = backStackEntry.arguments?.getString("nim") ?: ""
+                            val nama = backStackEntry.arguments?.getString("nama") ?: ""
+                            val email = backStackEntry.arguments?.getString("email") ?: ""
+                            val alamat = backStackEntry.arguments?.getString("alamat") ?: ""
 
                             detail(
                                 nim = nim,
